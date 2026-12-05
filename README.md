@@ -7,10 +7,10 @@ An OLS regression analysis of how gaming, study, sleep, and stress habits relate
 **Date:** May 2026
 
 ## Live Report
-[View the rendered analysis](https://olip1998.github.io/Oliver_Peake_Portfolio/)
+[View the rendered analysis](https://olip1998.github.io/gaming-grades-regression/)
 
 ## Source Code
-[View the R/Quarto source (.qmd)](https://github.com/OliP1998/Oliver_Peake_Portfolio/blob/main/econ_stats_final.qmd)
+[View the R/Quarto source (.qmd)](https://github.com/OliP1998/gaming-grades-regression/blob/main/econ_stats_final.qmd)
 
 ## Summary
 This project models student grades (0–100) as a function of daily gaming, study, and sleep hours and self-reported stress, using a public Kaggle dataset of 8,000 students.
