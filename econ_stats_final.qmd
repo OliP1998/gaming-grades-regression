@@ -50,21 +50,13 @@ df = gaming_data
 | `stress_level` | Self-reported stress level, encoded as Low / Medium / High |
 | `grades` | Student's academic performance (0–100 scale) |
 <br>
-Now we have our definitions of the columns we can checking the structure and summary of the data, as well if there are any Na values. 
+Now we have our definitions of the columns we can check the structure and summary of the data, as well as whether there are any NA values. 
 ```{r}
 str(df)
 summary(df)
 sum(is.na(df))
 ```
-We see that there are no Na entries.
-
-We then check for unique values in the chr columns
-```{r}
-
-df |> select (where(is.character)) |> lapply(unique)
-```
-
-
+We see that there are no NA entries.
 
 **Data Cleaning:** <br>
 First we are checking for unique values in the chr columns
@@ -72,7 +64,7 @@ First we are checking for unique values in the chr columns
 df |> select (where(is.character)) |> lapply(unique)
 ```
 
-Next we will be recoding the `stress_levels` and `gender` values from chr responses to corresponding int values and placing them into a new dataframe. 
+Next we will be recoding the `stress_level` and `gender` values from chr responses to corresponding int values and placing them into a new dataframe. 
 ```{r}
 df_clean <- df |> 
     mutate(gender = ifelse(gender == "Male", 1,0)) |>
@@ -87,22 +79,22 @@ df_clean <- df |>
 Now we have a new clean dataframe, only containing numerical values. Next, we would like to find what exogenous variables can/should be used for our modeling. 
 <br>
 <br>
-We are doing this with a rounded correlation matrix specifally referenceing the grades column
+We are doing this with a rounded correlation matrix specifically referencing the grades column
 ```{r}
 round(sort(cor(df_clean)["grades",]),3)
 corrplot(cor(df_clean))
 ```
 
-Based on the correlation matrix and plotting in relation to the grades; `gaming_hours`, `addiction_score`, `stress_level`, `device usage`, and `study_hours` are all above .495 correlation and viable for usage as predictor variables.
+Based on the correlation matrix and plotting in relation to the grades; `gaming_hours`, `addiction_score`, `stress_level`, `device_usage`, and `study_hours` are all above .495 correlation and viable for usage as predictor variables.
 <br>
 
-However, we feel that there is a likely chance of a strong correlation between `gaming_hours` and `addiction_score`, so we will check for a correlation between the two to avoid colinearity between the two affecting our model. 
-Then we are checking the correlation between `gaming_hours` and `addiction_scores`.
+However, we feel that there is a likely chance of a strong correlation between `gaming_hours` and `addiction_score`, so we will check for a correlation between the two to avoid collinearity between the two affecting our model. 
+Then we are checking the correlation between `gaming_hours` and `addiction_score`.
 ```{r}
 cor(df_clean$gaming_hours, df_clean$addiction_score)
 ```
 
-As suspected, the correlation between `gaming_hours` and `addiction_score` is .909, so we will be dropping it from our usage. Our chosen predictor variables are now `gaming_hours` and `study_hours`, which seem to be intuitive. Our third, `stress_level`, is a potential third, but first we want to check for correlation with other variables to see if its posibly collinear.
+As suspected, the correlation between `gaming_hours` and `addiction_score` is .909, so we will be dropping it from our usage. Our chosen predictor variables are now `gaming_hours` and `study_hours`, which seem to be intuitive. Our third, `stress_level`, is a potential third, but first we want to check for correlation with other variables to see if it's possibly collinear.
 ```{r}
 round(sort(cor(df_clean)["stress_level",]),3)
 ```
@@ -126,7 +118,7 @@ ggplot(df_clean, aes(x = ModelGamingGrades$fitted.values, y = grades)) +
 ```
 
 **Analysis of first model:**<br>
-The first model explains approximately 83.5% of the variance in student grades (R² = 0.835), indicating a strong fit. The residual standard error (RSE) is 9.09 grade points, meaning predictions deviate from actual grades by about 9 points on average, which leaves some room for improvement. All three predictors carry p-values well below the 0.05 threshold, confirming that none of their effects are due to chance.
+The first model explains approximately 83.5% of the variance in student grades (R² = 0.835), indicating a strong fit. The residual standard error (RSE) is 9.09 grade points, meaning predictions deviate from actual grades by about 9 points on average, which leaves some room for improvement. All three predictors have p-values well below 0.05, making them statistically significant at the 5% level.
 
 Looking at the individual coefficients: <br>
 `gaming_hours` has a negative coefficient of -5.6, meaning each additional hour of daily gaming is associated with a 5.6 grade point decrease in grades, holding other variables constant. <br> `study_hours` has a positive coefficient of +6.5, meaning each additional hour of studying is associated with a 6.5 grade point increase. <br>
@@ -145,14 +137,14 @@ summary(ModelGamingGrades_2)
 ```
 We now have our second model from the data including, `sleep_hours`. 
 
-We want to check for a for the `sleep_hours` and `stress_level` correlation to see if something is there that can explain its lower correlation. 
+We want to check the `sleep_hours` and `stress_level` correlation to see if something is there that can explain its lower correlation. 
 ```{r} 
 cor(df_clean$sleep_hours, df_clean$stress_level)
 ```
-Since its -.27 there seems to be something there, but its small. Our thoughts are that likely when sleep was not included in the model, `stress_levels` were absorbing some of the sleeps effects. By adding it, the model is likely now more capable of isolating each's contribution to grades. 
+Since it's -.27 there seems to be something there, but it's small. Our thoughts are that likely when sleep was not included in the model, `stress_level` was absorbing some of sleep's effects. By adding it, the model is likely now more capable of isolating each one's contribution to grades. 
 
 **Analysis of second model:**
-The second model explains approximately 89.1% of the variance in student grades (R^2  = 0.891), a meaningful improvement over the first model. The residual standard error (RSE) drops to 7.39 grade points, about 1.7 points more accurate than Model 1, confirming that adding `sleep_hours` increased our predictive power. All four predictors carry p-values well below the 0.05 threshold (all <2e-16), confirming that none of their effects are due to chance.
+The second model explains approximately 89.1% of the variance in student grades (R^2  = 0.891), a meaningful improvement over the first model. The residual standard error (RSE) drops to 7.39 grade points, about 1.7 points more accurate than Model 1, confirming that adding `sleep_hours` increased our predictive power. All four predictors have p-values well below 0.05 (all <2e-16), making them statistically significant at the 5% level.
 
 Looking at the individual coefficients: <br>
 `gaming_hours` has a negative coefficient of -4.98, meaning each additional hour of daily gaming is associated with a 4.98 grade point decrease in grades, holding other variables constant. <br>
@@ -170,4 +162,4 @@ ggplot(df_clean, aes(x = ModelGamingGrades_2$fitted.values, y = grades)) +
 ```
 
 **Conclusion**
-In general, the results of the multiple linear regression indicate that the performance of students has a significant relationship with the number of hours spent gaming, studying, sleeping, and level of stress. The second model is stronger since there is a higher R-squared and a lower residual standard error (RSE) than the first model. The findings indicate that both studying longer and sleeping longer are positively correlated with higher grades, whereas playing games for longer is negatively correlated with higher grades. Although the level of stress is statistically significant, its sign changes when `sleep_hours` are included so caution should be taken in its interpretation. From this analysis the best model is the Model 2 which accounts for approximately 89.1 % of the grade difference.
+In general, the results of the multiple linear regression indicate that the performance of students has a significant relationship with the number of hours spent gaming, studying, sleeping, and level of stress. The second model is stronger since there is a higher R-squared and a lower residual standard error (RSE) than the first model. The findings indicate that both studying longer and sleeping longer are positively correlated with higher grades, whereas playing games for longer is negatively correlated with higher grades. Although the level of stress is statistically significant, its sign changes when `sleep_hours`
